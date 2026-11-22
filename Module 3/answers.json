@@ -1,0 +1,222 @@
+[
+  {
+    "category": "direct",
+    "question": "What does the Nimbus retry ladder do after a charge fails three consecutive times?",
+    "answer": "After a charge fails three consecutive times on the same acquirer, Nimbus does not attempt rung 4 on that acquirer. Instead, the charge is promoted to the merchant's secondary acquirer, and the ladder resumes at rung 2. If the merchant has no secondary acquirer configured, promotion is skipped, and the ladder continues to rung 4 on the primary acquirer.",
+    "sources": [
+      "retry-ladder.md · ## Consecutive failure handling",
+      "retry-ladder.md · ## Overview",
+      "retry-ladder.md · ### Promotion is not a reset"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "direct",
+    "question": "How long is the settlement fence window?",
+    "answer": "The settlement fence is a 90-second window that opens after every attempt.",
+    "sources": [
+      "ghost-charges.md · ## The settlement fence",
+      "retry-ladder.md · ## Interaction with the settlement fence",
+      "retry-ladder.md · ## Configuration"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "direct",
+    "question": "How many times is a failed webhook delivery redelivered?",
+    "answer": "A failed webhook delivery is redelivered up to 8 times over 24 hours.",
+    "sources": [
+      "webhooks.md · ## Delivery",
+      "webhooks.md · ## Events",
+      "retry-ladder.md · ## Consecutive failure handling"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "direct",
+    "question": "How many partial refunds can a charge have?",
+    "answer": "A charge can have at most 20 partial refunds.",
+    "sources": [
+      "refunds.md · ## Limits",
+      "refunds.md · ## Overview",
+      "refunds.md · ## Creating a refund"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "direct",
+    "question": "When does a carry token expire?",
+    "answer": "A carry token expires 72 hours after the charge reaches a final state.",
+    "sources": [
+      "carry-tokens.md · ## Lifetime",
+      "carry-tokens.md · ## Overview",
+      "carry-tokens.md · # Carry Tokens"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "direct",
+    "question": "What does ladder.fence_override do?",
+    "answer": "`ladder.fence_override` disables fence checks entirely. It exists for acquirer integration testing and must not be enabled in production.",
+    "sources": [
+      "retry-ladder.md · ## Configuration",
+      "ghost-charges.md · ## Disabling the fence",
+      "retry-ladder.md · ## Interaction with the settlement fence"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "rephrased",
+    "question": "What happens after three declines in a row?",
+    "answer": "After three declines in a row on the same acquirer, Nimbus does not attempt rung 4 on that acquirer. Instead, the charge is promoted to the merchant's secondary acquirer, and the ladder resumes at rung 2. If the merchant has no secondary acquirer configured, promotion is skipped, and the ladder continues to rung 4 on the primary acquirer.",
+    "sources": [
+      "decline-classes.md · ## Overview",
+      "decline-classes.md · ## Hard declines",
+      "retry-ladder.md · ## Consecutive failure handling"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "rephrased",
+    "question": "If a customer's card has expired, will Nimbus keep trying to charge it?",
+    "answer": "No, Nimbus will not keep trying to charge an expired card. An expired card results in a hard decline, and Nimbus never retries a hard decline.",
+    "sources": [
+      "decline-classes.md · ## Hard declines",
+      "retry-ladder.md · ## Consecutive failure handling",
+      "ghost-charges.md · ## What a ghost charge is"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "rephrased",
+    "question": "How long until my customer sees their money back?",
+    "answer": "Refunds on charges settled less than 24 hours ago are processed as voids and usually disappear from the customer's statement within a day. Older charges are refunded through the card network and take 5 to 10 business days to appear.",
+    "sources": [
+      "refunds.md · ## Timing",
+      "refunds.md · ## Overview",
+      "refunds.md · ## Creating a refund"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "rephrased",
+    "question": "Can a timeout end up billing my customer twice?",
+    "answer": "Yes, a timeout can lead to a ghost charge, which means the customer could be billed twice: once by the settled \"failed\" attempt and once by the retry. This occurs because a timeout results in a grey decline, where Nimbus believes the charge failed, but the acquirer may have approved and settled it.",
+    "sources": [
+      "ghost-charges.md · ## What a ghost charge is",
+      "ghost-charges.md · ## The settlement fence",
+      "decline-classes.md · ## Grey declines"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "rephrased",
+    "question": "How do I know a webhook really came from Nimbus?",
+    "answer": "You can verify that a webhook really came from Nimbus by checking the `Nimbus-Signature` header. This header contains an HMAC-SHA256 of the request body using the endpoint's signing secret. Always verify it before trusting the payload.",
+    "sources": [
+      "webhooks.md · ## Delivery",
+      "webhooks.md · ## Overview",
+      "webhooks.md · ## Ordering"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "identifier",
+    "question": "What does error NBS-409 mean?",
+    "answer": "Error `NBS-409` indicates that an attempt sent inside an active fence for a grey decline is rejected. The attempt is not counted.",
+    "sources": [
+      "ghost-charges.md · ## The settlement fence",
+      "retry-ladder.md · ## Interaction with the settlement fence",
+      "decline-classes.md · ## Hard declines"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "identifier",
+    "question": "What triggers NBS-512?",
+    "answer": "Refunding more than the remaining balance returns `NBS-512`.",
+    "sources": [
+      "refunds.md · ## Limits",
+      "decline-classes.md · ## Hard declines",
+      "ghost-charges.md · ## The settlement fence"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "identifier",
+    "question": "When is NBS-221 emitted?",
+    "answer": "NBS-221 is emitted when a hard decline occurs. A hard decline means retrying cannot succeed, and the attempt is closed, notifying the merchant.",
+    "sources": [
+      "decline-classes.md · ## Hard declines",
+      "retry-ladder.md · ## Rung intervals",
+      "refunds.md · ## Limits"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "identifier",
+    "question": "What does NBS-429 mean?",
+    "answer": "NBS-429 means that you have hit a rate limit, and requests over the limit return HTTP `429`.",
+    "sources": [
+      "rate-limits.md · ## When you hit a limit",
+      "decline-classes.md · ## Hard declines",
+      "refunds.md · ## Limits"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "identifier",
+    "question": "What went wrong in INC-2207?",
+    "answer": "In incident INC-2207, generating the carry token inside the attempt loop instead of before it caused each restarted worker to create a fresh token. As a result, the acquirer treated every attempt as a new charge.",
+    "sources": [
+      "carry-tokens.md · ## Lifetime",
+      "decline-classes.md · # Decline Classes",
+      "decline-classes.md · ## Soft declines"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "no answer",
+    "question": "Does Nimbus support Apple Pay?",
+    "answer": "I can't find that in the Nimbus documentation.",
+    "sources": [
+      "refunds.md · # Refunds",
+      "rate-limits.md · # Rate Limits",
+      "webhooks.md · # Webhooks"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "no answer",
+    "question": "What does error NBS-404 mean?",
+    "answer": "I can't find that in the Nimbus documentation.",
+    "sources": [
+      "decline-classes.md · ## Hard declines",
+      "rate-limits.md · ## When you hit a limit",
+      "refunds.md · ## Limits"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "no answer",
+    "question": "What is Nimbus's uptime SLA?",
+    "answer": "I can't find that in the Nimbus documentation.",
+    "sources": [
+      "decline-classes.md · # Decline Classes",
+      "carry-tokens.md · # Carry Tokens",
+      "rate-limits.md · # Rate Limits"
+    ],
+    "my_label": true
+  },
+  {
+    "category": "no answer",
+    "question": "Can I refund a charge in a different currency?",
+    "answer": "I can't find that in the Nimbus documentation.",
+    "sources": [
+      "refunds.md · ## Creating a refund",
+      "refunds.md · ## Overview",
+      "refunds.md · ## Limits"
+    ],
+    "my_label": true
+  }
+]
