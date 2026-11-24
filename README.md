@@ -33,6 +33,7 @@ Continues the Nimbus chatbot from Module 2, with the same docs.
 | `eval_retrieval.py` | Measuring retrieval instead of eyeballing it: an eval set, recall@k and rank, and one table comparing keyword vs. embeddings, chunking strategies and k. |
 | `hybrid_search.py` | Combining keyword and vector search (union, score averaging, Reciprocal Rank Fusion) and reranking with gpt-4o-mini and with Cohere's reranker, each measured with lesson 12's eval set. Uses `retriever.py`, the shared retrieval code from earlier lessons. |
 | `eval_answers.py` | Evaluating generated answers: free string checks first (including over-refusal), then a claim-level groundedness judge, calibrated against hand labels, with its biases measured. Uses `answers.json`, the saved answers being judged. |
+| `tracing.py` | Tracing one run step by step: a hand-built tracer that records each step's inputs, output, time and token cost, used to find a real over-refusal, then many traces read together, then the same in Langfuse. Writes `traces.jsonl`. |
 | `ask.py` | The finished RAG chatbot: hybrid retrieval, reranking and a grounded prompt in about 30 lines, built on `retriever.py`. Type a question about the Nimbus docs. |
 
 More modules will be added as the course progresses.
@@ -54,7 +55,9 @@ cp .env.example .env             # then edit .env and paste your key
 ```
 
 Module 3's `hybrid_search.py` also needs a `COHERE_API_KEY` in `.env`. A free
-trial key from https://dashboard.cohere.com/api-keys is enough.
+trial key from https://dashboard.cohere.com/api-keys is enough. `tracing.py`
+can also send traces to Langfuse if you add its keys (optional; see
+`.env.example`).
 
 `.env` is listed in `.gitignore`, so your key is never committed. Only
 `.env.example`, which holds a placeholder value, is tracked.

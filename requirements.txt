@@ -15,3 +15,6 @@ pydantic>=2.14
 
 # Reranking (Module 3)
 cohere>=7.3
+
+# Tracing (Module 3)
+langfuse>=5.2
