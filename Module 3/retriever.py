@@ -10,6 +10,8 @@ Nothing in this file is new. It's copied from:
     vector_search.py   cosine, embed_all, vector_ranking (lesson 11)
     eval_retrieval.py  keyword_ranking, EVAL_SET, rank_of_answer, recall_at (lesson 12)
     hybrid_search.py   rrf, rerank                        (lesson 13)
+    ask.py             top_chunks: RRF top 20 -> rerank -> top 3 (lesson 13)
+    eval_answers.py    judge, the claim-level groundedness check (lesson 14)
 
 This file isn't a lesson. Run the lesson files, not this one.
 """
@@ -148,6 +150,13 @@ def rerank(question, candidates):
     return reranked
 
 
+def top_chunks(question, chunks, chunk_vectors, n=3):
+    """Lesson 13's pipeline, as in ask.py: RRF of keyword + vector, top 20 reranked, best n."""
+    fused = rrf([keyword_ranking(chunks, question),
+                 vector_ranking(chunks, chunk_vectors, embed_all([question])[0])])
+    return [chunk for score, chunk in rerank(question, fused[:20])[:n]]
+
+
 # ----------------------------------------------------------------------
 # The eval set and scoring (lesson 12)
 #
@@ -209,3 +218,39 @@ def recall_at(rankings, k, category=None):
         if rank is not None and rank <= k:
             hits += 1
     return hits / total
+
+
+# ----------------------------------------------------------------------
+# The groundedness judge (lesson 14)
+# ----------------------------------------------------------------------
+
+class Claim(BaseModel):
+    text: str
+    supported: bool
+
+
+class Grounding(BaseModel):
+    claims: list[Claim]
+
+
+JUDGE_MODEL = "gpt-4o-mini"
+JUDGE_SYSTEM = """You check whether an answer is supported by the documentation it was given.
+Split the answer into its individual factual claims. For each claim, mark
+supported = true only if the documentation states it or directly implies it.
+Anything the documentation doesn't say is unsupported, even if it sounds plausible."""
+
+
+def judge(answer, chunk_texts, model=JUDGE_MODEL):
+    """Lesson 14: split the answer into claims and check each against the chunks."""
+    context = "\n\n---\n\n".join(chunk_texts)
+    response = client.chat.completions.parse(
+        model=model,
+        temperature=0,
+        messages=[
+            {"role": "system", "content": JUDGE_SYSTEM},
+            {"role": "user", "content": f"Documentation:\n\n{context}\n\nAnswer:\n{answer}"},
+        ],
+        response_format=Grounding,
+    )
+    parsed = response.choices[0].message.parsed
+    return parsed.claims if parsed else []

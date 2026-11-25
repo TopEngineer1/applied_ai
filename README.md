@@ -34,6 +34,7 @@ Continues the Nimbus chatbot from Module 2, with the same docs.
 | `hybrid_search.py` | Combining keyword and vector search (union, score averaging, Reciprocal Rank Fusion) and reranking with gpt-4o-mini and with Cohere's reranker, each measured with lesson 12's eval set. Uses `retriever.py`, the shared retrieval code from earlier lessons. |
 | `eval_answers.py` | Evaluating generated answers: free string checks first (including over-refusal), then a claim-level groundedness judge, calibrated against hand labels, with its biases measured. Uses `answers.json`, the saved answers being judged. |
 | `tracing.py` | Tracing one run step by step: a hand-built tracer that records each step's inputs, output, time and token cost, used to find a real over-refusal, then many traces read together, then the same in Langfuse. Writes `traces.jsonl`. |
+| `grounding.py` | Hallucination and grounding: what the model invents without docs, how it handles questions the docs only half answer, a stale doc that makes a grounded answer wrong (and filtering by doc status), and answers with exact quotes checked in code. |
 | `ask.py` | The finished RAG chatbot: hybrid retrieval, reranking and a grounded prompt in about 30 lines, built on `retriever.py`. Type a question about the Nimbus docs. |
 
 More modules will be added as the course progresses.
