@@ -37,6 +37,14 @@ Continues the Nimbus chatbot from Module 2, with the same docs.
 | `grounding.py` | Hallucination and grounding: what the model invents without docs, how it handles questions the docs only half answer, a stale doc that makes a grounded answer wrong (and filtering by doc status), and answers with exact quotes checked in code. |
 | `ask.py` | The finished RAG chatbot: hybrid retrieval, reranking and a grounded prompt in about 30 lines, built on `retriever.py`. Type a question about the Nimbus docs. |
 
+### Module 4: Tools and Agents
+
+Gives the Nimbus chatbot tools: functions it can ask our code to run.
+
+| Script | What it shows |
+| --- | --- |
+| `tool_use.py` | Tool use (function calling): describing a function to the model, reading its tool call, running it and sending the result back, parallel calls and `tool_choice`, and what happens when a call fails, including strict schemas with Pydantic. |
+
 More modules will be added as the course progresses.
 
 ## Setup
