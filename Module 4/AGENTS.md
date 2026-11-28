@@ -1,4 +1,4 @@
-# Module 4: Tools and Agents
+# Module 4: Agents
 
 Context for AI coding assistants (Claude Code, Codex, Cursor, etc.) used by
 students in this folder.
