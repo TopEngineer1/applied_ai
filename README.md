@@ -45,6 +45,7 @@ Gives the Nimbus chatbot tools: functions it can ask our code to run.
 | --- | --- |
 | `tool_use.py` | Tool use (function calling): describing a function to the model, reading its tool call, running it and sending the result back, parallel calls and `tool_choice`, and what happens when a call fails, including strict schemas with Pydantic. |
 | `agent_loop.py` | Controlling the agent loop: running tools until the model answers, a step limit for a runaway (a buggy paginated API), wrapping up with what it found when the limit is hit, catching tool failures (retry in code, then report the error), and an approval gate before a tool that moves money. |
+| `agent_memory.py` | Agent memory and context: what each call sees across a multi-turn conversation. Full history, trimming, structured state, summarising, and keeping tool results, compared by context size in tokens and by whether a refund status that changed mid-conversation gets looked up again or answered stale from memory. |
 
 More modules will be added as the course progresses.
 
